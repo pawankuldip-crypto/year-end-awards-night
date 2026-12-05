@@ -540,7 +540,7 @@ document.addEventListener('click', async e => {
     case 'simNoms': simNoms(); break;
     case 'simVotes': simVotes(); break;
     case 'clearSim': saveEv({ sim: { ...sim(), [b.dataset.k]: [] } }); break;
-    case 'openVote': saveEv({ stage: 'vote', nominees: computeNominees() }); pollBallots(); toast('Voting is open'); break;
+    case 'openVote': await pollBallots(); saveEv({ stage: 'vote', nominees: computeNominees() }); toast('Voting is open'); break;
     case 'toNoms': saveEv({ stage: 'nominate' }); break;
     case 'toVote': saveEv({ stage: 'vote' }); break;
     case 'closeVote': closeVote(); break;
