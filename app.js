@@ -203,7 +203,14 @@ async function writeCitations(results) {
 /* ---------- rendering ---------- */
 function renderHeader() {
   const st = ev ? ev.stage : 'setup', idx = STAGES.findIndex(s => s[0] === st);
-  $('#steps').innerHTML = STAGES.map((s, i) => `<li class="${i === idx && ev ? 'on' : i < idx ? 'done' : ''}">${i + 1}. ${s[1]}</li>`).join('');
+  const canJump = !!(ev && isHost && !busy);
+  $('#steps').innerHTML = STAGES.map((s, i) => {
+    const cls = 'st ' + (i === idx && ev ? 'on' : i < idx ? 'done' : '');
+    const label = `${i + 1}. ${s[1]}`;
+    return canJump
+      ? `<li><button class="${cls}" data-act="step" data-v="${s[0]}" ${i === idx ? 'aria-current="step"' : ''} title="Go to ${s[1]}">${label}</button></li>`
+      : `<li><span class="${cls}" ${i === idx && ev ? 'aria-current="step"' : ''}>${label}</span></li>`;
+  }).join('');
   if (ev) {
     $('#hTitle').textContent = ev.name || 'Year-End Awards Night';
     $('#hKick').textContent = (fmtDate(ev.date) || '') + (ev.categories ? ` · ${ev.categories.length} awards` : '');
@@ -257,7 +264,7 @@ function hostView() {
     h += `<div style="margin-top:18px"><label for="teamdesc">Describe your team in one line</label><div class="row"><input id="teamdesc" data-f="teamdesc" value="${esc(teamDesc)}" style="flex:1 1 260px" placeholder="e.g. a payroll team that lives on spreadsheets and samosas" maxlength="160"><button data-act="suggest" ${busy ? 'disabled' : ''}>${busy === 'suggest' ? 'Thinking…' : 'Suggest categories'}</button></div>${suggestions.length ? `<div class="chips">${suggestions.map((s, i) => `<button class="chip" data-act="addSug" data-i="${i}" title="${esc(s.blurb)}">+ ${esc(s.name)}</button>`).join('')}</div>` : ''}</div>`;
     h += `</div>`;
     h += `<div class="card"><div class="row between"><h2>Your team</h2><span class="muted small">${people().length} people</span></div><p class="muted small">One name per line. Each person opens the team link and picks their own name.</p><textarea id="f-people" data-f="people" rows="7" placeholder="Divya&#10;Arjun&#10;Meera">${esc(people().join('\n'))}</textarea><div class="row" style="margin-top:10px"><button class="sm ghost" data-act="sampleTeam">Use a sample team of 14</button></div></div>`;
-    const ok = ev.categories.length >= 5 && ev.categories.length <= 8 && people().length >= 3 && ev.categories.every(c => c.name.trim());
+    const ok = setupReady();
     h += `<div class="card gold"><h3>Ready?</h3>${ok ? '<p class="muted small">Opening nominations lets your team start. You can come back to set-up if you need to.</p>' : `<p class="small" style="color:var(--crim2)">You need 5 to 8 named categories and at least 3 people.</p>`}<button class="pri" data-act="openNoms" ${ok ? '' : 'disabled'}>Open nominations</button></div>`;
   }
   if (st === 'nominate') {
@@ -477,6 +484,36 @@ async function suggest() {
   } catch (e) { toast(errMsg(e)); }
   busy = ''; render();
 }
+function setupReady() {
+  return ev.categories.length >= 5 && ev.categories.length <= 8 && people().length >= 3 && ev.categories.every(c => c.name.trim());
+}
+// Host jumps straight to a stage from the stepper, with the same checks as the buttons on each page.
+async function goStage(target) {
+  const order = STAGES.map(s => s[0]), from = order.indexOf(ev.stage), to = order.indexOf(target);
+  if (to < 0) return;
+  mode = 'host';
+  if (to === from) { render(); return; }
+  if (from === 3 && !confirm('Leave the reveal? The winners will be worked out again when you close voting.')) return;
+  if (to > 0 && !setupReady()) { render(); toast('Finish set-up first: 5 to 8 named categories and at least 3 people.'); return; }
+  if (to === 0) { saveEv({ stage: 'setup' }); return; }
+  if (to === 1) {
+    saveEv({ stage: 'nominate' }); pollBallots();
+    if (from === 0) toast('Nominations are open. Share the team link!');
+    return;
+  }
+  // Vote and Reveal need at least one nomination.
+  if (from < 2) {
+    await pollBallots();
+    if (!liveNoms().length) { render(); toast('There are no nominations yet. Collect some, or add sample nominations, first.'); return; }
+  }
+  if (to === 2) {
+    if (from < 2) { saveEv({ stage: 'vote', nominees: computeNominees() }); toast('Voting is open'); }
+    else saveEv({ stage: 'vote' });
+    return;
+  }
+  if (from < 2) saveEv({ nominees: computeNominees() });
+  await closeVote();
+}
 async function closeVote() {
   busy = 'close'; render();
   await pollBallots();
@@ -536,6 +573,7 @@ document.addEventListener('click', async e => {
     case 'sampleTeam': saveEv({ people: [...SAMPLE_TEAM] }); break;
     case 'openNoms': saveEv({ stage: 'nominate' }); pollBallots(); toast('Nominations are open. Share the team link!'); break;
     case 'toSetup': saveEv({ stage: 'setup' }); break;
+    case 'step': goStage(b.dataset.v); break;
     case 'toggleRm': { const k = b.dataset.k, rm = ev.removed || []; saveEv({ removed: rm.includes(k) ? rm.filter(x => x !== k) : [...rm, k] }); break; }
     case 'simNoms': simNoms(); break;
     case 'simVotes': simVotes(); break;
