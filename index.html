@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Year-End Awards Night</title>
+<meta name="description" content="Nominate, vote in private and reveal your team's award winners on the big screen.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Pinyon+Script&family=Playfair+Display:ital,wght@0,700;0,900;1,600;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <defs>
+  <linearGradient id="gG" x1="0" x2="1"><stop offset="0" stop-color="#8a6420"/><stop offset=".35" stop-color="#f7e3a0"/><stop offset=".6" stop-color="#d9b45a"/><stop offset="1" stop-color="#7a5518"/></linearGradient>
+  <linearGradient id="gC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d42a46"/><stop offset="1" stop-color="#7d0c20"/></linearGradient>
+  <symbol id="trophy" viewBox="0 0 200 240">
+   <ellipse cx="100" cy="230" rx="78" ry="8" fill="#000" opacity=".5"/>
+   <path d="M50 30h100v34c0 40-22 66-50 70-28-4-50-30-50-70z" fill="url(#gG)"/>
+   <path d="M60 36h14v30c0 26 10 44 22 56-22-6-36-28-36-56z" fill="#fff8de" opacity=".45"/>
+   <path d="M50 42H28c0 30 14 46 34 50M150 42h22c0 30-14 46-34 50" fill="none" stroke="url(#gG)" stroke-width="9" stroke-linecap="round"/>
+   <rect x="44" y="22" width="112" height="14" rx="5" fill="url(#gG)"/>
+   <path d="M90 132h20l6 36H84z" fill="url(#gG)"/>
+   <rect x="70" y="166" width="60" height="12" rx="4" fill="url(#gG)"/>
+   <rect x="54" y="178" width="92" height="44" rx="6" fill="url(#gC)"/>
+   <rect x="70" y="192" width="60" height="16" rx="3" fill="url(#gG)" opacity=".9"/>
+   <path d="M100 50l7 14 15 2-11 10 3 15-14-7-14 7 3-15-11-10 15-2z" fill="#fff6d0" opacity=".9"/>
+  </symbol>
+  <symbol id="spark" viewBox="0 0 20 20"><path d="M10 0l2.2 7.8L20 10l-7.8 2.2L10 20l-2.2-7.8L0 10l7.8-2.2z" fill="#f4dc92"/></symbol>
+ </defs>
+</svg>
+
+<header class="hero band">
+ <div class="spot s1"></div><div class="spot s2"></div>
+ <div class="wrap">
+  <div>
+   <div class="kicker" id="hKick">Nominate · Vote · Reveal · Frame it</div>
+   <h1 id="hTitle">Year-End <em>Awards</em> Night</h1>
+   <p id="hSub">One link for the whole team. Nominate a colleague, vote in private, then watch the winners revealed on the big screen.</p>
+   <ol class="steps" id="steps"></ol>
+  </div>
+  <svg class="trophy" viewBox="0 0 260 260" role="img" aria-label="A shining gold trophy">
+   <use href="#trophy" x="30" y="10" width="200" height="240"/>
+   <use class="tw" href="#spark" x="20" y="40" width="26" height="26"/>
+   <use class="tw2" href="#spark" x="212" y="24" width="20" height="20"/>
+   <use class="tw" href="#spark" x="222" y="140" width="16" height="16"/>
+   <use class="tw2" href="#spark" x="30" y="170" width="14" height="14"/>
+  </svg>
+ </div>
+</header>
+
+<main class="band"><div id="app" class="wrap"><p class="muted">Setting the stage…</p></div></main>
+
+<footer class="band"><div class="wrap">
+ <p style="margin:0">Ballots go into a locked database. The host sees nominations without nominators and vote totals only, never who nominated or voted for whom. Whoever administers the Supabase project could technically read raw ballots.</p>
+</div></footer>
+
+<div id="stage" class="stage" hidden aria-live="polite">
+ <canvas id="confetti"></canvas>
+ <div class="beam b1"></div><div class="beam b2"></div>
+ <div class="stage-inner" id="stageInner"></div>
+ <div class="stage-bar" id="stageBar"></div>
+</div>
+<div id="modalRoot"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+<script src="app.js"></script>
+</body>
+</html>
