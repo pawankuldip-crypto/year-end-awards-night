@@ -31,9 +31,12 @@ a{color:var(--gold2)}
 .tw,.tw2{transform-box:fill-box;transform-origin:center}
 /* stepper */
 .steps{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px;padding:0;list-style:none}
-.steps li{padding:7px 14px;border-radius:999px;border:1px solid var(--line);color:var(--muted);font-size:14px}
-.steps li.on{background:var(--gold);color:#1a1307;border-color:var(--gold);font-weight:700}
-.steps li.done{color:var(--gold2);border-color:var(--gold3)}
+.steps .st{display:inline-block;min-height:0;padding:7px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:14px;font-weight:400}
+.steps .st.on{background:var(--gold);color:#1a1307;border-color:var(--gold);font-weight:700}
+.steps .st.done{color:var(--gold2);border-color:var(--gold3)}
+.steps button.st:hover{border-color:var(--gold2);color:var(--gold2);background:rgba(217,180,90,.1)}
+.steps button.st.on:hover{background:var(--gold);color:#1a1307}
+.steps button.st:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
 /* panels */
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,28px);margin-bottom:18px}
 .card.gold{border-color:var(--gold3);background:linear-gradient(180deg,#1e1810,#15120e)}
